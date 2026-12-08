@@ -1,0 +1,18 @@
+# GitHub Pages serves the verified snapshot from main. The authoring library
+# stays out of the public artifact. Cloudflare serves dist/ directly.
+exclude:
+  - content
+  - tools
+  - vendor
+  - theme
+  - docs
+  - tests
+  - wp-content
+  - PLAN.md
+  - README.md
+  - LICENSE
+  - Makefile
+  - web.site
+  - dist
+  - work
+  - trabajo

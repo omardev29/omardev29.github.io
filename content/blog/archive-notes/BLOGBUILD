@@ -1,0 +1,10 @@
+id = "archive-notes"
+title {Keeping K Dash playable}
+tags = "arcade, godot"
+body {
+A browser game is more than its launch page. K Dash needs the engine, the game pack and the audio scripts from the same export. This archive keeps those files together so the game can launch directly from its project page.
+
+The engine is the largest file in the release. The site stores it in smaller pieces and delivers them to the browser as one WebAssembly resource. When the browser supports gzip decompression it can download the smaller compressed copies.
+
+The original game opens inside the project page. The standalone player gives it the whole play area, and the style selector changes the surrounding site while a run is in progress.
+}

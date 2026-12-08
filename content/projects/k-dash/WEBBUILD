@@ -1,0 +1,16 @@
+id = "k-dash"
+title {K Dash}
+type = "game"
+tags = "arcade, godot"
+body {
+Guide the little black square past the obstacles and chase a higher score. Start a run from the title screen, then use the pause button to take a break.
+
+This is the original Godot web build, hosted here with its own engine, sound and game data.
+}
+images {
+  "gameplay.jpg" = "The square at the start of a run in K Dash."
+}
+binaries {
+  emscripten = "export/index.html"
+}
+compression = "auto"
