@@ -52,3 +52,18 @@ Rebuild from the desired commit in a separate checkout, verify its checksums and
 The automated mirror accepts the repository variable `CLOUDFLARE_PROJECT_NAME` and secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use a Cloudflare Pages project that accepts Direct Upload for that mode. To deploy manually to such a project, build and verify locally and run `npx wrangler pages deploy dist --project-name YOUR_PROJECT --branch main`.
 
 Run the CLI integration suite with `python3 tests/authoring.py` after compiling. It uses a temporary site and exercises imports, updates, optional binary targets, classic blog pages, recovery from an interrupted transaction and release checksums.
+
+## Regression tests
+
+Pushes to main and pull requests run the CLI, browser and release-host suites. To reproduce them locally:
+
+```sh
+make -j && ./web build
+python3 tests/authoring.py
+node --test tests/releases.test.mjs
+python3 -m pip install playwright==1.62.0
+python3 -m playwright install chromium
+python3 tests/browser.py
+```
+
+Set `CHROMIUM` to use an existing Chromium executable. Browser tests launch temporary local sites and check the actual project and blog pages, theme persistence, fallback and detected download order, and embedded and standalone players. The release-host tests use fixture assets and require no GitHub credentials.

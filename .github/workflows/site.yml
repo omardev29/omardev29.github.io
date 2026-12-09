@@ -2,6 +2,7 @@ name: Verify and mirror the site
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +14,14 @@ jobs:
       - run: make -j2 CXX=g++-14
       - run: python3 tests/authoring.py
       - run: ./web build && ./web verify
+      - name: Browser regression tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arcade-tests"
+          . "$RUNNER_TEMP/arcade-tests/bin/activate"
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tests/browser.py
+          node --test tests/releases.test.mjs
       - name: Check the published GitHub Pages snapshot
         run: |
           ./web release
@@ -24,7 +33,7 @@ jobs:
           include-hidden-files: true
   cloudflare:
     needs: build
-    if: vars.CLOUDFLARE_PROJECT_NAME != ''
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CLOUDFLARE_PROJECT_NAME != ''
     runs-on: ubuntu-24.04
     concurrency:
       group: cloudflare-pages-main

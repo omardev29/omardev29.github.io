@@ -1,7 +1,8 @@
 {
   ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "_headers": "8227cf4bd137a16ba97ed6ebd2cd84e61c139d13dafd40317a4acebae9e54be8",
-  "assets/player.js": "cda2c9b866e6f15a0087edcf585c0ea13185b4b9703d8642745ff3a999381dcf",
+  "_headers": "4120e1199c3d9cf1892a77796deb257e6456e89baa62ce3c2b9e02ff4f558fc2",
+  "assets/downloads.js": "5ff2c9baecea09a922d6097a05d8a2c77b807e3021a024fdd6347947cfe23572",
+  "assets/player.js": "c2ea21eab5b9729fa0c3e79d0d70b4478079dca2f17b788c7fc0693e0be082cb",
   "assets/site.css": "00fe6710533ec7a33c02bc5fca727664d946071e673e8d0cac2dde9efe2ffaec",
   "assets/theme.js": "c3ce4bf1dcf46f0871f8288bf4f61614d008e37406eda2c478bdeaa0e22a6f49",
   "blog/archive-notes/index.html": "8b8706b650bfd7745e3773cf501ba31a0d9bd91a494248fe2e91ee1007a1f2ad",
@@ -10,9 +11,9 @@
   "projects/apps/index.html": "ed777b4ca8e8dddde85e9493a890f8487d9f023cb147f883712ed86f006e3166",
   "projects/games/index.html": "984e47a805e578741fbb8fcc01d54d58fd45725751a5ee54b71ff1cfe24b10ce",
   "projects/index.html": "4b97f173b4e2a4acb7d46d4e7993041d59dab4eb71d9d7b82dda24bf222fc74e",
-  "projects/k-dash/index.html": "e4a7e441ceb28e262499e73c8fd0b8316419eedee3e8d0836fe8c5bdde146644",
+  "projects/k-dash/index.html": "050012b68f7da1bef1f4a5e5ddf06b255b8c2007ebb07af6ab518d5b09e6f1ff",
   "projects/k-dash/media/gameplay.jpg": "c5e906b6528769cad569f6531ec840e3e671e0f7a214ea85160e7f71db096c0b",
-  "projects/k-dash/play/index.html": "bb72108dc638d3f0805912bc9e4dbba4d4e6c5035b8c90c584e113b3df0aa2b9",
+  "projects/k-dash/play/index.html": "78a44462886d8e0464d9dedb3711f080d2bfd36046cdfdc2cae908cd7abf1b1f",
   "projects/k-dash/runtime/index.apple-touch-icon.png": "3b26f608cccdebe8006a7309a1da219cafa5e29304055bed7b8eb8a3b6825938",
   "projects/k-dash/runtime/index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
   "projects/k-dash/runtime/index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
@@ -35,7 +36,7 @@
   "projects/k-dash/runtime/web-parts/fde390133f4193af71fb455c-0.gzbin": "b1585bf8382e586c60ed8eaec3baccc40a0076f27edea905d07f8a7435daa6a7",
   "projects/k-dash/runtime/web-parts/fe1238a87b03abce2335cdce-1.bin": "fe1238a87b03abce2335cdce2037d4430db948d9b3e3729f3cda2e6383f4a498",
   "projects/k-dash/runtime/web-parts/fe1238a87b03abce2335cdce-1.gzbin": "65b8f5e152cfa81a80d26aef611b1a6013b185a341db8cbf70c1ae01453874ae",
-  "sw.js": "3df3e27c12a74dcdb96809d06082ef8f4a0f61a96ede2d6582c0456c7215fffa",
+  "sw.js": "6ddee053cb5b05497d18f5998053e3a584cf016b177661912217f8b1759484dd",
   "text/archive-notes/index.html": "e48e9b2796833dd436df02f30b2fca2a1322ac6a6f649ac40cda9de489779d59",
   "text/index.html": "203227c089e4bc6525f1de9db403aec17801ec4824df47cf5cd20a3d6db666d9"
 }

@@ -50,6 +50,8 @@ async function serve(request) {
     )
       return response;
   }
+  if (!threadedRoutes.some((route) => relative.startsWith(route)))
+    return response;
   const headers = new Headers(response.headers);
   headers.set("Cross-Origin-Opener-Policy", "same-origin");
   headers.set("Cross-Origin-Embedder-Policy", "require-corp");

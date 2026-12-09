@@ -141,6 +141,25 @@ bool target(const string &s) {
       "android-(x64|x86|arm64|armv7|riscv64|universal)|ios-(arm64|universal)");
   return std::regex_match(s, valid);
 }
+// A release reference identifies a public GitHub release asset without fetching
+// it at build time.
+struct ReleaseAsset {
+  string repository, tag, file;
+  string download() const {
+    return "https://github.com/" + repository + "/releases/download/" + tag +
+           "/" + file;
+  }
+};
+std::optional<ReleaseAsset> release_asset(const string &value) {
+  if (!value.starts_with("release:"))
+    return {};
+  static const std::regex syntax(
+      R"(^release:([a-zA-Z0-9_-]+/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)@([a-zA-Z0-9_-][a-zA-Z0-9._-]*)/([a-zA-Z0-9_-][a-zA-Z0-9._-]*)$)");
+  std::smatch m;
+  if (!std::regex_match(value, m, syntax))
+    throw Failure("Expected release:OWNER/REPOSITORY@TAG/ASSET.");
+  return ReleaseAsset{m[1], m[2], m[3]};
+}
 void regular(const path &dir, const string &name) {
   path p = name;
   if (p == "WEBBUILD" || p == "BLOGBUILD" || p == "publication.json" ||
@@ -197,7 +216,8 @@ Record parse(path dir) {
             if (block == "binaries") {
               if (!target(key))
                 throw Failure("Unknown binary target: " + key);
-              regular(dir, value);
+              if (!release_asset(value))
+                regular(dir, value);
               r.binaries[key] = value;
             } else {
               regular(dir, key);
@@ -223,7 +243,8 @@ Record parse(path dir) {
         bool map = !r.blog && (key == "images" || key == "binaries");
         bool simple = key == "tags" || key == "id" ||
                       (!r.blog && (key == "type" || key == "repo" ||
-                                   key == "cover" || key == "compression"));
+                                   key == "cover" || key == "compression" ||
+                                   key == "threads" || key == "releasehost"));
         if (op == "=" && simple) {
           r.fields[key] = scalar(rest);
           if (key == "cover")
@@ -268,7 +289,23 @@ Record parse(path dir) {
     if (seen.contains("compression") && r.get("compression") != "auto" &&
         r.get("compression") != "off")
       throw Failure("Expected compression auto or off.");
-    if (r.binaries.contains("emscripten")) {
+    if (seen.contains("threads") &&
+        (r.get("threads") != "true" && r.get("threads") != "false"))
+      throw Failure("threads must be true or false.");
+    if (seen.contains("threads") && !r.binaries.contains("emscripten"))
+      throw Failure("threads requires a web export.");
+    if (seen.contains("releasehost") &&
+        !std::regex_match(
+            r.get("releasehost"),
+            std::regex(R"(^https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$)")))
+      throw Failure(
+          "releasehost must be an HTTPS origin without a trailing slash.");
+    if (r.binaries.contains("emscripten") &&
+        release_asset(r.binaries.at("emscripten"))) {
+      if (r.get("releasehost").empty() ||
+          !r.binaries.at("emscripten").ends_with(".html"))
+        throw Failure("A web release requires an HTML asset and releasehost.");
+    } else if (r.binaries.contains("emscripten")) {
       path entry = r.binaries.at("emscripten");
       if (entry.extension() != ".html" || entry.parent_path().empty())
         throw Failure("Place the web export in a dedicated subdirectory.");

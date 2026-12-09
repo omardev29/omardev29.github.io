@@ -55,3 +55,18 @@ Each native download carries a SHA-256 checksum so a reader can verify the file.
 ```
 
 After a successful import, the source lives under content/blog/ or content/projects/. To revise it, copy that entry into a work directory, edit its manifest or assets and use `web make DIR --update`. Run `web verify` and `web release` before committing. A build uses the permanent library even after the temporary directory has been deleted.
+
+## Revise or rename a blog post by ID
+
+The post ID is the last component of its public URL. Use that ID even when two posts have the same title. From the repository root:
+
+```sh
+./web edit blog archive-notes work/revise-notes
+# Edit title and body in work/revise-notes/BLOGBUILD. Keep the existing id.
+./web make work/revise-notes --update --dry-run
+./web make work/revise-notes --update
+./web verify
+./web release
+```
+
+The edit command writes a working copy in a new directory. Updating regenerates both blog editions, their indexes and related entries. The original URL and publication date stay the same when the title changes.

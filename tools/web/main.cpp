@@ -147,6 +147,8 @@ void publish_build(const path &root, vector<Record> items,
       for (auto &[name, alt] : r.images)
         copy_file_to(src / name, dst / name);
       for (auto &[key, name] : r.binaries) {
+        if (release_asset(name))
+          continue;
         if (key == "emscripten") {
           auto parent = path(name).parent_path();
           fs::create_directories(dst / parent);
@@ -264,7 +266,8 @@ void refresh(const path &root, const string &id) {
     throw Failure("Some statistics could not be refreshed.", 5);
 }
 string help() {
-  return "web new game|app|blog DIR\nweb check [DIR]\nweb make [DIR] "
+  return "web edit blog ID DIR\nweb new game|app|blog DIR\nweb check "
+         "[DIR]\nweb make [DIR] "
          "[--dry-run] [--update]\nweb build\nweb verify\nweb release\nweb "
          "stats refresh [ID]\nweb help [COMMAND]\nweb --version\n";
 }
@@ -279,6 +282,8 @@ int run(vector<string> args) {
     static const Mapping descriptions = {
         {"new",
          "Create a game, app or blog template in an unused work directory."},
+        {"edit", "Copy a published blog post by stable ID into a new work "
+                 "directory. Save edits using web make DIR --update."},
         {"check", "Validate the manifest, binary targets and local resources."},
         {"make", "Import one manifest. Use --dry-run to inspect changes and "
                  "--update to replace an existing ID."},
@@ -351,7 +356,9 @@ int run(vector<string> args) {
   bool dry = cmd == "make" && std::erase(args, "--dry-run"),
        update = cmd == "make" && std::erase(args, "--update");
   bool fresh = cmd == "new" && args.size() == 2;
-  if (!fresh && !((cmd == "make" || cmd == "check") && args.size() <= 1))
+  bool edit = cmd == "edit" && args.size() == 3 && args[0] == "blog";
+  if (!edit && !fresh &&
+      !((cmd == "make" || cmd == "check") && args.size() <= 1))
     throw Failure(help());
   path dir = fs::weakly_canonical(
       args.empty() ? fs::current_path() : fs::absolute(path(args.back())));
@@ -361,6 +368,30 @@ int run(vector<string> args) {
        {"content", "dist", ".web", ".git", "theme", "tools", "vendor"})
     if (inside(dir, root / protected_dir))
       throw Failure("Use a separate work directory.");
+  if (edit) {
+    if (!std::regex_match(args[1], std::regex("[a-z0-9]+(-[a-z0-9]+)*")))
+      throw Failure("Invalid blog ID.");
+    path source = root / "content/blog" / args[1];
+    if (!fs::is_regular_file(source / "BLOGBUILD"))
+      throw Failure("Unknown blog ID: " + args[1], 3);
+    auto post = parse(source);
+    if (post.id != args[1])
+      throw Failure("Blog ID does not match its directory.");
+    string manifest = read(source / "BLOGBUILD");
+    if (post.get("id").empty())
+      manifest += "\nid = \"" + post.id + "\"\n";
+    if (!fs::create_directories(dir))
+      throw Failure("Destination already exists.", 3);
+    try {
+      write(dir / "BLOGBUILD", manifest);
+    } catch (...) {
+      fs::remove_all(dir);
+      throw;
+    }
+    std::cout << "Editing " << post.id << ". Apply changes with web make "
+              << dir << " --update.\n";
+    return 0;
+  }
   if (fresh) {
     string type = args[0];
     if (type != "game" && type != "app" && type != "blog")
@@ -396,6 +427,8 @@ int run(vector<string> args) {
       for (auto &image : item.images)
         names.insert(image.first);
       for (auto &[key, name] : item.binaries) {
+        if (release_asset(name))
+          continue;
         if (key != "emscripten") {
           names.insert(name);
           continue;
@@ -431,8 +464,11 @@ int run(vector<string> args) {
   }
   std::cout << (update ? "Update /" : "Create /") << r.route() << "\n";
   for (auto &[key, name] : r.binaries)
-    std::cout << key << "  " << name << "  " << fs::file_size(dir / name)
-              << " bytes\n";
+    std::cout << key << "  " << name << "  "
+              << (release_asset(name)
+                      ? "GitHub Release"
+                      : std::to_string(fs::file_size(dir / name)) + " bytes")
+              << "\n";
   if (!dry) {
     publish_build(root, items, r);
     std::cout << "Imported content/" << r.route() << " and rebuilt dist/.\n";

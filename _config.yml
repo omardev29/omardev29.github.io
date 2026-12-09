@@ -3,6 +3,7 @@
 exclude:
   - content
   - tools
+  - hosting
   - vendor
   - theme
   - docs

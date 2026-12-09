@@ -14,3 +14,4 @@ binaries {
   emscripten = "export/index.html"
 }
 compression = "auto"
+threads = true

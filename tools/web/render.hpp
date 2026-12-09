@@ -58,7 +58,8 @@ string shell(string route, string title, string body, bool classic = false) {
          navigation(up, "projects/games/", "Games", route) +
          navigation(up, "projects/apps/", "Apps", route) +
          navigation(up, "blog/", "Blog", route) +
-         "</nav><label class=\"styles\">Style <select id=\"style\"><option value=\"random\">Random on entry</option><option "
+         "</nav><label class=\"styles\">Style <select id=\"style\"><option "
+         "value=\"random\">Random on entry</option><option "
          "value=\"web1\">Web 1.0</option><option "
          "value=\"neo\">Neobrutalism</option><option "
          "value=\"cyber\">Cyberpunk</option><option "
@@ -167,9 +168,27 @@ string binary_label(const string &key) {
     label += " · Multi-environment";
   return label;
 }
+// This order is also the complete no-JavaScript download experience.
+auto download_priority(const string &key) {
+  static const vector<string> systems = {"windows", "macos",   "linux",
+                                         "freebsd", "openbsd", "netbsd",
+                                         "android", "ios",     "universal"};
+  static const vector<string> cpus = {"x64",   "universal", "arm64",
+                                      "armv7", "x86",       "riscv64"};
+  std::istringstream input(key);
+  string os, cpu, libc;
+  std::getline(input, os, '-');
+  std::getline(input, cpu, '-');
+  std::getline(input, libc, '-');
+  return std::tuple(cpu == "riscv64",
+                    std::find(systems.begin(), systems.end(), os) -
+                        systems.begin(),
+                    std::find(cpus.begin(), cpus.end(), cpu) - cpus.begin(),
+                    !input.eof(), key);
+}
 void render(const path &root, const path &out, vector<Record> items) {
   fs::create_directories(out / "assets");
-  for (auto name : {"theme.js", "player.js", "site.css"})
+  for (auto name : {"theme.js", "player.js", "downloads.js", "site.css"})
     copy_file_to(root / "theme" / name, out / "assets" / name);
   std::sort(items.begin(), items.end(), [](const auto &a, const auto &b) {
     return a.date != b.date ? a.date > b.date : a.id < b.id;
@@ -238,6 +257,8 @@ void render(const path &root, const path &out, vector<Record> items) {
            cards(items, "../", true) + "</section>");
   string textindex = "<h1>Development blog</h1><ul>";
   json routes = json::object();
+  json threaded = json::array();
+  string headers;
   for (auto &r : items) {
     string route = r.route(), up = prefix(route), title = r.get("title"),
            body = paragraphs(r.get("body"));
@@ -269,20 +290,38 @@ void render(const path &root, const path &out, vector<Record> items) {
         copy_file_to(r.dir / r.get("cover"),
                      out / route / "media" / r.get("cover"));
       if (r.binaries.contains("emscripten")) {
-        export_tree(r, out, routes);
+        auto remote = release_asset(r.binaries.at("emscripten"));
+        size_t before = routes.size();
+        if (!remote)
+          export_tree(r, out, routes);
+        bool threads = r.get("threads") == "true";
+        if (threads) {
+          threaded.push_back(route);
+          headers += "/" + route +
+                     "*\n  Cross-Origin-Opener-Policy: same-origin\n  "
+                     "Cross-Origin-Embedder-Policy: require-corp\n";
+        }
+        string flags = " data-threads=\"" + string(threads ? "true" : "false") +
+                       "\" data-parts=\"" +
+                       (routes.size() > before ? "true" : "false") + "\"";
+
         string runtime =
             "runtime/" +
             urlpath(path(r.binaries.at("emscripten")).filename().string());
+        if (remote)
+          runtime = r.get("releasehost") + "/" + remote->repository + "/" +
+                    remote->tag + "/" + remote->file;
         string action = r.get("type") == "game" ? "Play game" : "Launch app";
-        detail += "<div class=\"player\" data-player data-entry=\"" + runtime +
-                  "\" data-title=\"" + esc(title) + "\" data-worker=\"" + up +
-                  "sw.js\">" + poster(r, up) +
+        detail += "<div class=\"player\" data-player" + flags +
+                  " data-entry=\"" + runtime + "\" data-title=\"" + esc(title) +
+                  "\" data-worker=\"" + up + "sw.js\">" + poster(r, up) +
                   "<a class=\"button launch\" href=\"?play=1\">" + action +
                   "</a></div>" + anchor("play/", "Open standalone player");
         string standalone =
-            "<div class=\"standalone\" data-runtime=\"../" + runtime +
-            "\" data-worker=\"" + up + "../sw.js\" data-title=\"" + esc(title) +
-            "\"><p>Loading " + esc(title) + "…</p></div><script src=\"" + up +
+            "<div class=\"standalone\" " + flags + " data-runtime=\"" +
+            (remote ? runtime : "../" + runtime) + "\" data-worker=\"" + up +
+            "../sw.js\" data-title=\"" + esc(title) + "\"><p>Loading " +
+            esc(title) + "…</p></div><script src=\"" + up +
             "../assets/player.js\"></script>";
         page(route + "play/", title, standalone);
       } else if (!r.get("cover").empty())
@@ -293,22 +332,38 @@ void render(const path &root, const path &out, vector<Record> items) {
                   "\" alt=\"" + esc(alt) + "\"><figcaption>" + esc(alt) +
                   "</figcaption></figure>";
       string downloads;
-      for (auto &[key, name] : r.binaries) {
-        if (key == "emscripten")
-          continue;
-        path dest = path(route) / "downloads" / key / path(name).filename();
-        copy_file_to(r.dir / name, out / dest);
-        string hash = sha(out / dest);
-        downloads +=
-            "<li>" +
-            anchor(up + urlpath(dest.generic_string()),
-                   binary_label(key) + " · " + path(name).filename().string()) +
-            " (" + std::to_string(fs::file_size(out / dest)) +
-            " bytes)<details><summary>SHA-256</summary><code>" + hash +
-            "</code></details></li>";
+      vector<string> keys;
+      for (const auto &[key, name] : r.binaries)
+        if (key != "emscripten")
+          keys.push_back(key);
+      std::sort(keys.begin(), keys.end(), [](const auto &a, const auto &b) {
+        return download_priority(a) < download_priority(b);
+      });
+      for (const auto &key : keys) {
+        const auto &name = r.binaries.at(key);
+        auto remote = release_asset(name);
+        string filename =
+            remote ? remote->file : path(name).filename().string();
+        string url, metadata;
+        if (remote) {
+          url = remote->download();
+          metadata = " · GitHub Release " + esc(remote->tag);
+        } else {
+          path dest = path(route) / "downloads" / key / filename;
+          copy_file_to(r.dir / name, out / dest);
+          url = up + urlpath(dest.generic_string());
+          metadata = " (" + std::to_string(fs::file_size(out / dest)) +
+                     " bytes)<details><summary>SHA-256</summary><code>" +
+                     sha(out / dest) + "</code></details>";
+        }
+        downloads += "<li data-target=\"" + key + "\">" +
+                     anchor(url, binary_label(key) + " · " + filename) +
+                     metadata + "</li>";
       }
       if (!downloads.empty())
-        detail += "<h2>Downloads</h2><ul>" + downloads + "</ul>";
+        detail += "<h2>Downloads</h2><ul data-downloads>" + downloads +
+                  "</ul><script defer src=\"" + up +
+                  "assets/downloads.js\"></script>";
       if (!r.get("repo").empty()) {
         detail += "<p>" + anchor(r.get("repo"), "Source repository") + "</p>";
         for (auto &[key, value] : r.stats.items())
@@ -324,10 +379,9 @@ void render(const path &root, const path &out, vector<Record> items) {
     page(route, title, detail + "</article>");
   }
   page("text/", "Blog index", textindex + "</ul>", true);
-  write(out / "sw.js", "const assets = " + routes.dump() + ";\n" +
-                           read(root / "theme/worker.js"));
-  write(out / "_headers", "/*\n  Cross-Origin-Opener-Policy: same-origin\n  "
-                          "Cross-Origin-Embedder-Policy: "
-                          "require-corp\n/sw.js\n  Cache-Control: no-cache\n");
+  write(out / "sw.js", "const assets = " + routes.dump() +
+                           ";\nconst threadedRoutes = " + threaded.dump() +
+                           ";\n" + read(root / "theme/worker.js"));
+  write(out / "_headers", headers + "/sw.js\n  Cache-Control: no-cache\n");
   write(out / ".nojekyll", "");
 }

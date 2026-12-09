@@ -68,6 +68,36 @@ with tempfile.TemporaryDirectory() as temp:
     assert "More games" not in (root / "dist/projects/small-tool/index.html").read_text()
     article = (root / "dist/text/first-post/index.html").read_text()
     assert "second-post" in article and "<script" not in article and "<link" not in article
+    original_date = (root / "content/blog/first-post/publication.json").read_bytes()
+    run(root, "edit", "blog", "first-post", "work/revision")
+    run(root, "edit", "blog", "first-post", "work/revision", status=3)
+    run(root, "edit", "blog", "missing", "work/unused", status=3)
+    revision = root / "work/revision/BLOGBUILD"
+    revision.write_text(revision.read_text().replace("Untitled", "Renamed article"))
+    run(root, "make", "work/revision", "--update")
+    assert (root / "content/blog/first-post/publication.json").read_bytes() == original_date
+    for route in ["blog", "blog/first-post", "text", "text/first-post"]:
+        assert "Renamed article" in (root / "dist" / route / "index.html").read_text()
+
+    run(root, "new", "game", "work/hosted")
+    remote = root / "work/hosted/WEBBUILD"
+    ref = "release:example/arcade@v1.2/"
+    hosted = ('title {Hosted}\ntype = game\nbody {Public release build.}\n'
+              'releasehost = "https://games.example.org"\nthreads = false\nbinaries {\n'
+              f'  windows-x64 = "{ref}game.zip"\n  emscripten = "{ref}index.html"\n}}\n')
+    remote.write_text(hosted)
+    run(root, "make", "work/hosted", "--dry-run")
+    run(root, "make", "work/hosted")
+    detail = (root / "dist/projects/hosted/index.html").read_text()
+    assert "https://github.com/example/arcade/releases/download/v1.2/game.zip" in detail
+    assert 'data-entry="https://games.example.org/example/arcade/v1.2/index.html"' in detail
+    assert not (root / "dist/projects/hosted/runtime").exists()
+    assert not (root / "dist/projects/hosted/downloads").exists()
+    for invalid in [hosted.replace("threads = false", "threads = maybe"),
+                    hosted.replace("@v1.2/", "@/"), hosted.replace("index.html", "export.zip"),
+                    hosted.replace("https://games.example.org", "http://games.example.org")]:
+        remote.write_text(invalid)
+        run(root, "check", "work/hosted", status=2)
     inventory = read_json(root / "dist/release.json")
     shutil.rmtree(root / "work")
     run(root, "build")
