@@ -73,11 +73,13 @@ def check_site(browser, base):
         title = game.locator("strong").inner_text()
         game.click()
         expect(page.locator("h1")).to_have_text(title)
+        check_reading_styles(page)
     page.goto(base+"/blog/")
     post = page.locator("main .row").first
     if post.count():
         post.click()
         expect(page.locator("article time")).to_be_visible()
+        check_reading_styles(page)
     context.close()
     with browser.new_context(java_script_enabled=False) as plain:
         p = plain.new_page()
@@ -86,6 +88,30 @@ def check_site(browser, base):
         if article.count():
             article.click()
         expect(p.locator("script,link[rel=stylesheet]")).to_have_count(0)
+
+
+def check_reading_styles(page):
+    prose = page.locator("article .prose").first
+    original = prose.inner_text()
+    page.emulate_media(reduced_motion="no-preference")
+    for theme in ["neo", "material", "cyber", "web1"]:
+        page.locator("#style").select_option(theme)
+        assert prose.inner_text() == original
+        if theme == "cyber":
+            expect(prose).to_have_css("font-family", '"Barlow Semi Condensed", sans-serif')
+            assert page.evaluate("document.fonts.ready.then(() => document.fonts.check('500 24px \"Barlow Semi Condensed\"'))")
+            word = prose.locator("p:first-child .signal-word").first
+            if word.count():
+                expect(word).to_have_css("animation-name", "signal-split")
+            second = prose.locator("p:nth-child(2)")
+            if second.count():
+                expect(second).to_have_css("animation-name", "signal-slip")
+            page.emulate_media(reduced_motion="reduce")
+            assert prose.evaluate("el => el.getAnimations({subtree:true}).length === 0")
+            page.emulate_media(reduced_motion="no-preference")
+        else:
+            assert prose.evaluate("el => el.getAnimations({subtree:true}).length === 0")
+    page.emulate_media(reduced_motion="reduce")
 
 
 def check_downloads(browser, base):

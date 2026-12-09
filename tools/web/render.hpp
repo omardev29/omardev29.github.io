@@ -1,10 +1,17 @@
 #pragma once
-string paragraphs(string s) {
+string paragraphs(string s, bool themed = false) {
   std::istringstream lines(s);
   string out, line, paragraph;
   auto flush = [&] {
     if (!paragraph.empty()) {
-      out += "<p>" + esc(paragraph) + "</p>";
+      static const std::regex accent(R"(\S{5,})");
+      std::smatch word;
+      if (themed && std::regex_search(paragraph, word, accent)) {
+        out += "<p>" + esc(word.prefix()) + "<span class=\"signal-word\">" +
+               esc(word.str()) + "</span>" + esc(word.suffix()) + "</p>";
+      } else {
+        out += "<p>" + esc(paragraph) + "</p>";
+      }
       paragraph.clear();
     }
   };
@@ -15,7 +22,7 @@ string paragraphs(string s) {
       paragraph += (paragraph.empty() ? "" : " ") + line;
   }
   flush();
-  return out;
+  return themed && !out.empty() ? "<div class=\"prose\">" + out + "</div>" : out;
 }
 string anchor(string href, string label, string cls = "") {
   return "<a class=\"" + cls + "\" href=\"" + esc(href) + "\">" + esc(label) +
@@ -190,6 +197,8 @@ void render(const path &root, const path &out, vector<Record> items) {
   fs::create_directories(out / "assets");
   for (auto name : {"theme.js", "player.js", "downloads.js", "site.css"})
     copy_file_to(root / "theme" / name, out / "assets" / name);
+  for (const auto& font : fs::directory_iterator(root/"theme/fonts"))
+    copy_file_to(font.path(),out/"assets/fonts"/font.path().filename());
   std::sort(items.begin(), items.end(), [](const auto &a, const auto &b) {
     return a.date != b.date ? a.date > b.date : a.id < b.id;
   });
@@ -260,24 +269,23 @@ void render(const path &root, const path &out, vector<Record> items) {
   json threaded = json::array();
   string headers;
   for (auto &r : items) {
-    string route = r.route(), up = prefix(route), title = r.get("title"),
-           body = paragraphs(r.get("body"));
+    string route = r.route(), up = prefix(route), title = r.get("title");
+    const string body = r.get("body"), footer = r.get("footer");
     auto recs = related(r, items);
     string detail =
         "<article class=\"content\">" +
         anchor(up + r.group() + "/", r.blog ? "← Blog" : "← Projects") +
         "<h1>" + esc(title) + "</h1>";
     if (r.blog) {
-      string article =
-          "<p>" + blogmeta(r) + "</p>" + body + paragraphs(r.get("footer"));
-      detail += article;
+      string metadata = "<p>" + blogmeta(r) + "</p>";
+      detail += metadata + paragraphs(body, true) + paragraphs(footer, true);
       string links;
       for (auto &next : recs)
         links +=
             "<li>" + anchor("../" + next.id + "/", next.get("title")) + "</li>";
       page("text/" + r.id + "/", title,
            anchor("../", "Blog index") + "<h1>" + esc(title) + "</h1>" +
-               article +
+               metadata + paragraphs(body) + paragraphs(footer) +
                (links.empty() ? ""
                               : "<h2>More reading</h2><ul>" + links + "</ul>"),
            true);
@@ -326,7 +334,7 @@ void render(const path &root, const path &out, vector<Record> items) {
         page(route + "play/", title, standalone);
       } else if (!r.get("cover").empty())
         detail += poster(r, up);
-      detail += body;
+      detail += paragraphs(body, true);
       for (auto &[name, alt] : r.images)
         detail += "<figure><img loading=\"lazy\" src=\"" + asset(name) +
                   "\" alt=\"" + esc(alt) + "\"><figcaption>" + esc(alt) +
@@ -371,7 +379,7 @@ void render(const path &root, const path &out, vector<Record> items) {
                     esc(value.at("value").get<string>()) + " · checked " +
                     esc(value.at("checked").get<string>()) + "</p>";
       }
-      detail += paragraphs(r.get("footer"));
+      detail += paragraphs(footer, true);
     }
     if (!recs.empty() && (r.blog || r.get("type") == "game"))
       detail += "<h2>" + string(r.blog ? "More reading" : "More games") +
