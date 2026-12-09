@@ -1,25 +1,38 @@
 (() => {
   const themes = ["web1", "neo", "cyber", "material"];
-  let choice = document.documentElement.dataset.theme;
+  const entryThemes = ["web1", "cyber"];
+  let choice = "random";
+  let entryTheme;
+  try {
+    const saved = localStorage.getItem("arcade-style");
+    if (themes.includes(saved) || saved === "rotate") choice = saved;
+  } catch {}
+  try {
+    entryTheme = sessionStorage.getItem("arcade-entry-theme");
+  } catch {}
+
   function apply(value, advance) {
     let current = value;
-    try {
-      if (value === "rotate") {
-        let index = Number(sessionStorage.getItem("arcade-index") || 0);
+    if (value === "random") {
+      if (!entryThemes.includes(entryTheme)) {
+        entryTheme = entryThemes[Math.floor(Math.random() * entryThemes.length)];
+        try {
+          sessionStorage.setItem("arcade-entry-theme", entryTheme);
+        } catch {}
+      }
+      current = entryTheme;
+    }
+    if (value === "rotate") {
+      let index = 0;
+      try {
+        index = Number(sessionStorage.getItem("arcade-index")) || 0;
         if (advance) index = (index + 1) % themes.length;
         sessionStorage.setItem("arcade-index", String(index));
-        current = themes[index];
-      }
-    } catch {
-      current = themes[0];
+      } catch {}
+      current = themes[index] || themes[0];
     }
-    document.documentElement.dataset.theme = themes.includes(current)
-      ? current
-      : themes[0];
+    document.documentElement.dataset.theme = current;
   }
-  try {
-    choice = localStorage.getItem("arcade-style") || choice;
-  } catch {}
   apply(
     choice,
     performance.getEntriesByType("navigation")[0]?.type === "navigate",
@@ -31,7 +44,8 @@
       select.addEventListener("change", () => {
         choice = select.value;
         try {
-          localStorage.setItem("arcade-style", choice);
+          if (choice === "random") localStorage.removeItem("arcade-style");
+          else localStorage.setItem("arcade-style", choice);
         } catch {}
         apply(choice, true);
       });

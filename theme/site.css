@@ -483,12 +483,13 @@ footer span {
   background: var(--paper);
 }
 [data-theme="material"] .site {
-  padding-left: 98px;
+  padding-left: 9rem;
 }
 [data-theme="material"] header {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 98px;
+  overflow-y: auto;
+  width: 9rem;
   flex-direction: column;
   justify-content: flex-start;
   background: #e8e2e8;
@@ -506,7 +507,7 @@ footer span {
   padding: 8px 14px;
   border-radius: 30px;
 }
-[data-theme="material"] header nav a:hover {
+[data-theme="material"] header nav a:is(:hover, :focus-visible) {
   background: #d8d1eb;
 }
 [data-theme="material"] .styles {
@@ -514,7 +515,7 @@ footer span {
   text-align: center;
 }
 [data-theme="material"] select {
-  max-width: 90px;
+  max-width: 100%;
 }
 [data-theme="material"] .home {
   gap: 8px;
@@ -601,7 +602,7 @@ footer span {
     flex-basis: 100%;
   }
   .home {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .directory {
     padding: 22px;
@@ -628,6 +629,7 @@ footer span {
     padding: 16px;
   }
   .feature-line {
+    flex-wrap: wrap;
     gap: 8px;
   }
   .filters {
@@ -756,7 +758,7 @@ footer span {
 }
 @media (max-width: 720px) {
   [data-theme="neo"] .home {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .directory .dial {
     display: none;
@@ -961,13 +963,19 @@ nav [aria-current="page"] {
 }
 @media (max-width: 720px) {
   [data-theme="material"] .home {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   [data-theme="material"] .directory {
     min-height: 260px;
   }
   [data-theme="neo"] .directory {
     min-height: 340px;
+  }
+  [data-theme="cyber"] header nav {
+    gap: 4px;
+  }
+  [data-theme="cyber"] header nav a {
+    padding-inline: 0.45em;
   }
   [data-theme="cyber"] .directory {
     align-items: flex-start;

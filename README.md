@@ -1,6 +1,6 @@
 # Omar's Arcade
 
-An independent, ad-free games and apps archive with a development blog. The site, authoring templates, CLI commands, help, diagnostics and published content are in **English**. Keep authored text in English when importing it. Web 1.0, Neobrutalism, Cyberpunk and Material 3 share the same content. The plain HTML edition of the blog is at `/text/`.
+An independent, ad-free games and apps archive with a development blog. The site, authoring templates, CLI commands, help, diagnostics and published content are in **English**. Keep authored text in English when importing it. Web 1.0, Neobrutalism, Cyberpunk and Material 3 share the same content. With JavaScript enabled, each new tab session starts with an equal chance of Web 1.0 or Cyberpunk. It keeps that style through navigation and reloads. Pick a specific style to remember it across visits, or choose **Random on entry** to restore the default. **Alternate** cycles through all four styles as you navigate. The plain HTML edition of the blog is at `/text/`.
 
 ## Build and publish
 
@@ -47,7 +47,7 @@ All binary fields are optional. The three primary CPU families are x64, ARM and 
 
 Rebuild from the desired commit in a separate checkout, verify its checksums and redeploy its static artifact. For branch-based Pages, publish an explicitly reviewed restoration commit. Original authoring files and publication dates live in Git. K Dash's PCK and WebAssembly module are the uploaded binaries. Its launch wrapper enables isolation and initializes English for first-time players while preserving existing saves.
 
-[Implementation plan](PLAN.md) · [CLI](docs/cli.md) · [Binary targets](docs/binarios.md) · [Engine](docs/motor.md) · [Visual references](docs/temas.md)
+[CLI and manifest reference](docs/cli.md) · [Optional binary targets](docs/binary-targets.md) · [Visual themes](docs/themes.md)
 
 The automated mirror accepts the repository variable `CLOUDFLARE_PROJECT_NAME` and secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use a Cloudflare Pages project that accepts Direct Upload for that mode. To deploy manually to such a project, build and verify locally and run `npx wrangler pages deploy dist --project-name YOUR_PROJECT --branch main`.
 

@@ -8,7 +8,6 @@ exclude:
   - docs
   - tests
   - wp-content
-  - PLAN.md
   - README.md
   - LICENSE
   - Makefile

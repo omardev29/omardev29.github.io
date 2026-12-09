@@ -58,7 +58,7 @@ string shell(string route, string title, string body, bool classic = false) {
          navigation(up, "projects/games/", "Games", route) +
          navigation(up, "projects/apps/", "Apps", route) +
          navigation(up, "blog/", "Blog", route) +
-         "</nav><label class=\"styles\">Style <select id=\"style\"><option "
+         "</nav><label class=\"styles\">Style <select id=\"style\"><option value=\"random\">Random on entry</option><option "
          "value=\"web1\">Web 1.0</option><option "
          "value=\"neo\">Neobrutalism</option><option "
          "value=\"cyber\">Cyberpunk</option><option "
