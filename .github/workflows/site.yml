@@ -1,0 +1,41 @@
+name: Verify and mirror the site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -j2 CXX=g++-14
+      - run: python3 tests/authoring.py
+      - run: ./web build && ./web verify
+      - name: Check the published GitHub Pages snapshot
+        run: |
+          ./web release
+          test -z "$(git status --porcelain -- index.html projects blog text assets release.json sw.js)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-site
+          path: dist/
+          include-hidden-files: true
+  cloudflare:
+    needs: build
+    if: vars.CLOUDFLARE_PROJECT_NAME != ''
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: cloudflare-pages-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arcade-site
+          path: dist
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PROJECT_NAME }} --branch=main
