@@ -1091,3 +1091,51 @@ nav [aria-current="page"] {
   99.4% { transform: translateX(-1px); text-shadow: 1px 0 #00efff; }
 }
 @keyframes scan-shift { to { background-position: 0 10px; } }
+
+/* Let the header, player and footer share the actual mobile viewport.
+   Header height varies with theme, text size and navigation wrapping. */
+:root:not([data-theme="web1"]) .site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+:root:not([data-theme="web1"]) .site > main {
+  flex: 1;
+  min-inline-size: 0;
+}
+:root:not([data-theme="web1"]) .site:has(.standalone) {
+  height: 100vh;
+  height: 100dvh;
+}
+:root:not([data-theme="web1"]) main:has(> .standalone) {
+  display: flex;
+  min-height: 8rem;
+}
+:root:not([data-theme="web1"]) .standalone {
+  flex: 1;
+  height: auto;
+  aspect-ratio: auto;
+}
+:root:not([data-theme="web1"]) :is(header, footer) {
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  :root:not([data-theme="web1"]) header nav {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  :root:not([data-theme="web1"]) header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  :root:not([data-theme="web1"]) :is(.broadcast, .content, .row > span, .directory) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  :root:not([data-theme="web1"]) footer {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}

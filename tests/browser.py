@@ -79,6 +79,7 @@ def check_site(browser, base):
     if post.count():
         post.click()
         expect(page.locator("article time")).to_be_visible()
+        expect(page.locator("article p").filter(has_text="Post ID").locator("code")).to_have_text(page.url.rstrip("/").split("/")[-1])
         check_reading_styles(page)
     context.close()
     with browser.new_context(java_script_enabled=False) as plain:
@@ -112,6 +113,26 @@ def check_reading_styles(page):
         else:
             assert prose.evaluate("el => el.getAnimations({subtree:true}).length === 0")
     page.emulate_media(reduced_motion="reduce")
+
+
+def check_mobile_layout(browser, base):
+    with browser.new_context(is_mobile=True, has_touch=True) as context:
+        page = context.new_page()
+        for width, height in [(320, 568), (390, 844), (740, 360)]:
+            page.set_viewport_size({"width":width, "height":height})
+            for route in ["/", "/projects/games/", "/projects/single/", "/projects/single/play/"]:
+                page.goto(base + route)
+                for theme in ["neo", "cyber", "material"]:
+                    page.locator("#style").select_option(theme)
+                    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (theme, route, width)
+                    footer = page.locator("footer").bounding_box()
+                    assert footer["y"] + footer["height"] <= height + 1, (theme, route, height)
+                    if route.endswith("/play/"):
+                        page.evaluate("window.scrollTo(0, 0)")
+                        player = page.locator(".standalone").bounding_box()
+                        assert player["height"] >= 128
+                        assert player["y"] + player["height"] + footer["height"] <= height + 1, (theme, width, height)
 
 
 def check_downloads(browser, base):
@@ -162,6 +183,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     with serve(ROOT/"dist") as base:
         check_site(browser,base)
     with serve(root/"dist") as base:
+        check_mobile_layout(browser,base)
         check_downloads(browser,base)
         check_players(browser,base)
     browser.close()

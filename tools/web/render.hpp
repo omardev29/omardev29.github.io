@@ -277,7 +277,7 @@ void render(const path &root, const path &out, vector<Record> items) {
         anchor(up + r.group() + "/", r.blog ? "← Blog" : "← Projects") +
         "<h1>" + esc(title) + "</h1>";
     if (r.blog) {
-      string metadata = "<p>" + blogmeta(r) + "</p>";
+      string metadata = "<p>" + blogmeta(r) + " · Post ID <code>" + esc(r.id) + "</code></p>";
       detail += metadata + paragraphs(body, true) + paragraphs(footer, true);
       string links;
       for (auto &next : recs)

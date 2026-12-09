@@ -58,7 +58,7 @@ After a successful import, the source lives under content/blog/ or content/proje
 
 ## Revise or rename a blog post by ID
 
-The post ID is the last component of its public URL. Use that ID even when two posts have the same title. From the repository root:
+Find **Post ID** beside the publication date and reading time on the post, including in the plain HTML edition. It is also the last component of its public URL. For example, “Keeping K Dash playable” at `/blog/archive-notes/` has the ID `archive-notes`. Use that ID even when two posts have the same title. From the repository root:
 
 ```sh
 ./web edit blog archive-notes work/revise-notes

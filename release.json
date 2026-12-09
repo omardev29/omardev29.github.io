@@ -6,9 +6,9 @@
   "assets/fonts/barlow-condensed-bold.ttf": "7dde307fa887fc65ff5830cfada77a7decc5dae8d3c816c9d39ba3f1af1c4ed7",
   "assets/fonts/barlow-semi-condensed-medium.ttf": "c2b046235fb4c2f81ca58bbdca2313e9681758295b129931853324ade56180c9",
   "assets/player.js": "c2ea21eab5b9729fa0c3e79d0d70b4478079dca2f17b788c7fc0693e0be082cb",
-  "assets/site.css": "864083d73c099e01a2d1e6341e9e23c0c23ad6575137957eef3c72a1f2b903b1",
+  "assets/site.css": "d0f4af895d73ad6dac5934a3a15406f61aad5069908a8711c0dcc58997bf5de8",
   "assets/theme.js": "c3ce4bf1dcf46f0871f8288bf4f61614d008e37406eda2c478bdeaa0e22a6f49",
-  "blog/archive-notes/index.html": "00e43fddf7245ca5824ece0e1524b7883c295e18023bba1eee2d8b1fde28c8ed",
+  "blog/archive-notes/index.html": "504ce7ebe663c13d65140e6bb79276db1aecff13bad9edd065e8ae8109f94d16",
   "blog/index.html": "7fb85603b9216dd44b4c0bed1daabad39e3cfccfd4c2c9b5e232cd86cd7797de",
   "index.html": "f6a2e38f79ad44de2016b1036ee9fbeafb404f0f70fb134180cf9a7fea770858",
   "projects/apps/index.html": "ed777b4ca8e8dddde85e9493a890f8487d9f023cb147f883712ed86f006e3166",
@@ -40,6 +40,6 @@
   "projects/k-dash/runtime/web-parts/fe1238a87b03abce2335cdce-1.bin": "fe1238a87b03abce2335cdce2037d4430db948d9b3e3729f3cda2e6383f4a498",
   "projects/k-dash/runtime/web-parts/fe1238a87b03abce2335cdce-1.gzbin": "65b8f5e152cfa81a80d26aef611b1a6013b185a341db8cbf70c1ae01453874ae",
   "sw.js": "6ddee053cb5b05497d18f5998053e3a584cf016b177661912217f8b1759484dd",
-  "text/archive-notes/index.html": "e48e9b2796833dd436df02f30b2fca2a1322ac6a6f649ac40cda9de489779d59",
+  "text/archive-notes/index.html": "0025f28279148c221aaa51f0a4f5ec9f4ec81be169a5e81e3c3ad663f5a478d3",
   "text/index.html": "203227c089e4bc6525f1de9db403aec17801ec4824df47cf5cd20a3d6db666d9"
 }
