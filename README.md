@@ -48,3 +48,7 @@ All binary fields are optional. The three primary CPU families are x64, ARM and 
 Rebuild from the desired commit in a separate checkout, verify its checksums and redeploy its static artifact. For branch-based Pages, publish an explicitly reviewed restoration commit. Original authoring files and publication dates live in Git. K Dash's PCK and WebAssembly module are the uploaded binaries. Its launch wrapper enables isolation and initializes English for first-time players while preserving existing saves.
 
 [Implementation plan](PLAN.md) · [CLI](docs/cli.md) · [Binary targets](docs/binarios.md) · [Engine](docs/motor.md) · [Visual references](docs/temas.md)
+
+The automated mirror accepts the repository variable `CLOUDFLARE_PROJECT_NAME` and secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Use a Cloudflare Pages project that accepts Direct Upload for that mode. To deploy manually to such a project, build and verify locally and run `npx wrangler pages deploy dist --project-name YOUR_PROJECT --branch main`.
+
+Run the CLI integration suite with `python3 tests/authoring.py` after compiling. It uses a temporary site and exercises imports, updates, optional binary targets, classic blog pages, recovery from an interrupted transaction and release checksums.

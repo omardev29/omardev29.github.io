@@ -44,6 +44,9 @@ void verify(const path &out, bool inventory = true) {
   if (!fs::is_regular_file(out / "index.html"))
     throw Failure("Build the site first.", 4);
   static const std::regex attr(R"re( (?:href|src)="([^"]+)")re");
+  static const std::regex css_resource(
+      R"re(url\(\s*["']?([^)"' ]+)["']?\s*\))re");
+  uintmax_t total = 0;
   json hashes = json::object();
   for (auto &e : fs::recursive_directory_iterator(out)) {
     if (!e.is_regular_file() || e.path() == out / "release.json")
@@ -51,14 +54,26 @@ void verify(const path &out, bool inventory = true) {
     auto rel = e.path().lexically_relative(out);
     if (e.file_size() > 25 * 1024 * 1024)
       throw Failure("Cloudflare Pages file limit exceeded: " + rel.string(), 4);
+    total += e.file_size();
+    if (total > 1024ULL * 1024 * 1024 || hashes.size() >= 19999)
+      throw Failure("Release exceeds the configured Pages size or file budget.",
+                    4);
     hashes[rel.generic_string()] = sha(e.path());
-    if (e.path().extension() != ".html" || rel.string().contains("/runtime/"))
+    if ((e.path().extension() != ".html" && e.path().extension() != ".css") ||
+        rel.string().contains("/runtime/"))
       continue;
     string s = read(e.path());
-    for (std::sregex_iterator it(s.begin(), s.end(), attr), end; it != end;
+    const auto &pattern = e.path().extension() == ".css" ? css_resource : attr;
+    for (std::sregex_iterator it(s.begin(), s.end(), pattern), end; it != end;
          ++it) {
       string url = (*it)[1];
-      if (url.starts_with("https://") || url.starts_with('#') ||
+      if (url.starts_with('#')) {
+        if (url.size() > 1 &&
+            s.find("id=\"" + url.substr(1) + "\"") == string::npos)
+          throw Failure("Missing fragment in " + rel.string() + ": " + url, 4);
+        continue;
+      }
+      if (url.starts_with("https://") || url.starts_with("data:") ||
           url.starts_with('?'))
         continue;
       url = url.substr(0, url.find_first_of("?#"));

@@ -1,7 +1,11 @@
 // The compiler prefixes this file with the resource table for this release.
 const scope = self.registration.scope;
-self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
-self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+self.addEventListener("install", (event) =>
+  event.waitUntil(self.skipWaiting()),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(self.clients.claim()),
+);
 
 async function getPart(part) {
   if (part.gzip && typeof DecompressionStream === "function") {
@@ -11,7 +15,9 @@ async function getPart(part) {
         const stream = packed.body.pipeThrough(new DecompressionStream("gzip"));
         return new Uint8Array(await new Response(stream).arrayBuffer());
       }
-    } catch { /* Retry from the uncompressed local copy. */ }
+    } catch {
+      /* Retry from the uncompressed local copy. */
+    }
   }
   const raw = await fetch(new URL(part.raw, scope));
   if (!raw.ok) throw new Error("Game data could not be loaded.");
@@ -27,18 +33,33 @@ async function serve(request) {
       async pull(controller) {
         if (index === resource.parts.length) return controller.close();
         controller.enqueue(await getPart(resource.parts[index++]));
-      }
+      },
     });
-    response = new Response(body, {headers: {"Content-Type":resource.type,"Content-Length":String(resource.size)}});
+    response = new Response(body, {
+      headers: {
+        "Content-Type": resource.type,
+        "Content-Length": String(resource.size),
+      },
+    });
   } else {
     response = await fetch(request);
-    if (response.type === "opaque" || response.type === "opaqueredirect" || response.status === 0) return response;
+    if (
+      response.type === "opaque" ||
+      response.type === "opaqueredirect" ||
+      response.status === 0
+    )
+      return response;
   }
   const headers = new Headers(response.headers);
-  headers.set("Cross-Origin-Opener-Policy","same-origin");
-  headers.set("Cross-Origin-Embedder-Policy","require-corp");
-  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
-self.addEventListener("fetch", event => {
-  if (event.request.url.startsWith(scope)) event.respondWith(serve(event.request));
+self.addEventListener("fetch", (event) => {
+  if (event.request.url.startsWith(scope))
+    event.respondWith(serve(event.request));
 });
